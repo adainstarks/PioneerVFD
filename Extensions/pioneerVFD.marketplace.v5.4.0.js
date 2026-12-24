@@ -1860,6 +1860,7 @@
     }
     // Before the detector: it and everything below read the layout classes.
     stampLayoutAliases();
+    safe(adoptEncoreGeneration);
     const nextRoute = detectPvfdRoute();
     if (nextRoute !== "lyrics" && nextRoute !== "external-lyrics") pvfdLastOffLyricsPath = currentSpotifyPathRaw();
     pvfdRouteState.at = ts;
@@ -7506,6 +7507,66 @@
     return n;
   }
 
+  // ----- Design-system generation -------------------------------------------
+  // Spotify's design-system classes carry a version number: e-101040-icon on
+  // 1.3.8, e-101111-icon from 1.3.10 on. A release that bumps it turns every
+  // stylesheet rule on those classes dead at once, which is what a selected
+  // chip without its label is (#50, #54, #55). Only the number changes, so when
+  // the client runs one the stylesheet does not list, the sheet's newest is
+  // renamed to it in place and the rules carry on until a release lists it.
+  // With a listed number this looks at each stylesheet once and writes nothing.
+  const pvfdEncoreChecked = new WeakSet();
+  function liveEncoreGeneration() {
+    // The most common number among the first elements, not simply the first: an
+    // extension may bring markup of its own, frozen at an older one.
+    const seen = new Map();
+    const els = document.querySelectorAll("[data-encore-id]");
+    for (let i = 0; i < els.length && i < 60; i++) {
+      const m = /(?:^|\s)e-(\d{4,8})-/.exec(els[i].getAttribute("class") || "");
+      if (m) seen.set(m[1], (seen.get(m[1]) || 0) + 1);
+    }
+    let best = "", n = 0;
+    seen.forEach((count, gen) => { if (count > n) { best = gen; n = count; } });
+    return best;
+  }
+  function adoptEncoreGeneration() {
+    for (const sheet of document.styleSheets) {
+      if (pvfdEncoreChecked.has(sheet)) continue;
+      // Marketplace injects the theme as a <style>, a local install links it.
+      const node = sheet.ownerNode;
+      if (!node || !(node.classList.contains("marketplaceUserCSS") || /\/user\.css$/.test(sheet.href || ""))) {
+        pvfdEncoreChecked.add(sheet);
+        continue;
+      }
+      const live = liveEncoreGeneration();
+      if (!live) return;               // nothing of Spotify's drawn yet, next tick
+      const rules = [];
+      let newest = 0, ours = false, listed = false;
+      const walk = (list) => {
+        for (const rule of list) {
+          const sel = rule.selectorText;
+          if (sel === undefined) { if (rule.cssRules) walk(rule.cssRules); }
+          else if (sel.includes(".e-1")) {
+            if (sel.includes("pvfd")) ours = true;
+            if (sel.includes(".e-" + live + "-")) listed = true;
+            for (const m of sel.matchAll(/\.e-(\d{4,8})-/g)) newest = Math.max(newest, +m[1]);
+            rules.push(rule);
+          }
+          if (listed && ours) return;
+        }
+      };
+      walk(sheet.cssRules);
+      pvfdEncoreChecked.add(sheet);
+      if (listed || !ours || !newest) continue;
+      for (const rule of rules) {
+        if (rule.selectorText.includes(".e-" + newest + "-")) {
+          rule.selectorText = rule.selectorText.split(".e-" + newest + "-").join(".e-" + live + "-");
+        }
+      }
+      console.log("[PVFD] design system " + live + " is new to this stylesheet, " + newest + " rules now follow it");
+    }
+  }
+
   function syncFsdTabEdge() {
     const main = safeReturn(() => document.querySelector(".Root__main-view"), null);
     if (!main || !document.body) return false;
@@ -7749,7 +7810,9 @@
   // 64px one. If that convention ever changes the replace simply no-ops and the
   // full-size URL is used — the art still gets tinted, it just stops being
   // chunky, which is a far better failure than a blank panel.
-  const PVFD_NPV_ART_HOST = ".Root__right-sidebar :is(.main-nowPlayingView-coverArt, .NVWh8UPr5cdJCOqxaW9c)"; // 1.3.6 hash paired live 2026-10-24
+  // Second name: Windows since 1.3.6 (paired live 2026-10-24). Third: the same
+  // class on macOS and Linux, whose hashes are a different set (#55).
+  const PVFD_NPV_ART_HOST = ".Root__right-sidebar :is(.main-nowPlayingView-coverArt, .NVWh8UPr5cdJCOqxaW9c, .GOVqEN9AWpWDIUIwgNKD)";
 
   function paintNpvArt() {
     const host = safeReturn(() => document.querySelector(PVFD_NPV_ART_HOST), null);
