@@ -33,6 +33,7 @@
   const SLOW_LANE_INTERVAL_MS = 320;
   const ROUTE_STATE_SAMPLE_MS = 240;
   const ROUTE_CHURN_SUPPRESS_MS = 700;
+  const MAIN_VIEW_CHURN_SUPPRESS_MS = 650;
   const ROUTE_CHURN_SEARCH_DELAY_MS = 220;
   const VISUALIZER_EPSILON = 0.004;
   const SEEK_STEP_MS = 10000;   // DAB left/right arrow jog step
@@ -525,11 +526,7 @@
     "control-button-volume",
     "control-button-playback-speed"
   ]);
-  // Text of the LCD title's play toggle. Never seen (the sheet sets it to size 0
-  // and draws the icon itself), kept as the button's plain-text content.
-  const PVFD_PLAY_GLYPH = "\u25B6\uFE0E";
   const PVFD_META_IDLE_GLYPH = "\u2014";
-  const PVFD_META_PAUSE_GLYPH = "\u2161";
   // ----- Icons ------------------------------------------------------------
   // The theme draws its own control icons. They used to be Unicode symbols,
   // which leaves the drawing to whichever font the machine has for them. On
@@ -656,9 +653,6 @@
   let pvfdSpecialProfileRetriesLeft = 0;
   let pvfdSpecialProfileCheckTimer = 0;
 
-  // Legacy LKD payload intentionally stripped from the production path now that the
-  // WebM OEL system is the only active renderer.
-  const CLIPS = [];
   let clipIdx = 0;
   // The single user-imported OEL clip, or null. Metadata is hydrated
   // synchronously at startup (so it joins getOelClips() before readClipIdx),
@@ -806,10 +800,6 @@
   let oelWebmSourceMap = null;
   let oelWebmCachePopulationStarted = false;
   let oelWebmLastCheckedUrl = "";
-  let oelCanvasRendererDisabledLogged = false;
-  let clipCacheRebuildBlockedUntil = 0;
-  const CLIP_CACHE_BATCH_MS = 4;
-  const CLIP_CACHE_ROUTE_REBUILD_BLOCK_MS = 650;
   const MUTATION_FLUSH_DELAY_MS = 80;
   const PLAYER_STATE_SAMPLE_MS = 900;
   const PLAYER_TIMING_SAMPLE_MS = 1000;
@@ -851,7 +841,6 @@
   // the 28–70 Hz SUB band and 70–160 Hz BASS band into the same bin.
   const DESKTOP_CAPTURE_FFT_SIZE = 2048;
   const TRACK_SYNC_INTERVAL_MS = 600;
-  const BAR_UPDATE_INTERVAL_MS = 140;
   const PROGRESS_READOUT_INTERVAL_MS = 220;
   const LCD_CLOCK_READOUT_INTERVAL_MS = 250;
   const STATIC_READOUT_INTERVAL_MS = 1200;
@@ -862,36 +851,18 @@
     {
       label: "FULL",
       frameMs: FRAME_INTERVAL_MS,
-      maxClipFps: 60,
       maxDpr: 2,
-      cacheBatchMs: CLIP_CACHE_BATCH_MS,
-      cacheFramesPerSlice: 3,
-      barUpdateMs: BAR_UPDATE_INTERVAL_MS,
       sideVu: true,
       sideReadouts: true,
       reducedEffects: false,
-      preloadFullClipCache: true,
-      allowPartialClipCache: false,
-      keepPreviousClipCache: true,
-      releaseInactiveClipBytes: false,
-      maxCachedClipFrames: Infinity,
     },
     {
       label: "ECO",
       frameMs: FRAME_INTERVAL_MS,
-      maxClipFps: 12,
       maxDpr: 1,
-      cacheBatchMs: 8,
-      cacheFramesPerSlice: 6,
-      barUpdateMs: 1000,
       sideVu: false,
       sideReadouts: false,
       reducedEffects: true,
-      preloadFullClipCache: true,
-      allowPartialClipCache: true,
-      keepPreviousClipCache: false,
-      releaseInactiveClipBytes: true,
-      maxCachedClipFrames: Infinity,
     },
   ];
 
@@ -1013,7 +984,7 @@
         <div class="pvfd-display-stack">
           <div class="pvfd-meta-lcd" aria-label="Now playing metadata">
             <div class="pvfd-meta-track">
-              <button class="pvfd-meta-glyph" type="button" data-pvfd="meta-play-toggle" title="Play / pause" aria-label="Play or pause">${PVFD_PLAY_GLYPH}</button>
+              <button class="pvfd-meta-glyph" type="button" data-pvfd="meta-play-toggle" title="Play / pause" aria-label="Play or pause"></button>
               <span class="pvfd-meta-title-window"><span class="pvfd-meta-track-inner">${PVFD_META_IDLE_GLYPH}</span></span>
             </div>
             <div class="pvfd-meta-progress" data-pvfd="trackbar" title="Click or drag to scrub">
@@ -1041,18 +1012,12 @@
             </div>
 
             <div class="pvfd-lcd" aria-label="Pioneer VFD animation display">
-              <div class="pvfd-lcd-video-probe" data-pvfd="lcd-video-probe" aria-hidden="true"></div>
               <video class="pvfd-lcd-video" data-pvfd="lcd-video" aria-hidden="true"></video>
               <div class="pvfd-oel-tint-wash" data-pvfd="oel-tint-wash" aria-hidden="true"></div>
               <canvas class="pvfd-oel-sting" data-pvfd="oel-sting" aria-hidden="true"></canvas>
               <canvas class="pvfd-lcd-canvas"></canvas>
               <div class="pvfd-lcd-status" data-pvfd="lcd-status" data-pvfd-label="PLAY" aria-hidden="true">PLAY</div>
               <div class="pvfd-lcd-clock" data-pvfd="lcd-clock" data-pvfd-label="--:--" aria-hidden="true">--:--</div>
-              <div class="pvfd-eject-tintmask" data-pvfd="eject-tintmask" aria-hidden="true"></div>
-              <div class="pvfd-eject-overlay" data-pvfd="eject-overlay" aria-hidden="true">
-                <div class="pvfd-eject-headline"><span>EJECTING</span></div>
-                <div class="pvfd-eject-caption">COME BACK SOON <span class="pvfd-eject-smiley">☺</span></div>
-              </div>
               <div class="pvfd-stateflash" data-pvfd="stateflash" aria-hidden="true">
                 <video class="pvfd-stateflash-bed" data-pvfd="stateflash-bed" muted loop playsinline aria-hidden="true"></video>
                 <div class="pvfd-stateflash-wash" aria-hidden="true"></div>
@@ -1193,23 +1158,13 @@
     if (!lcd) return;
 
     let domChanged = false;
-    let probe = lcd.querySelector("[data-pvfd='lcd-video-probe']");
-    if (!probe) {
-      probe = document.createElement("div");
-      probe.className = "pvfd-lcd-video-probe";
-      probe.setAttribute("data-pvfd", "lcd-video-probe");
-      probe.setAttribute("aria-hidden", "true");
-      lcd.insertBefore(probe, lcd.firstChild || null);
-      domChanged = true;
-    }
-
     let video = lcd.querySelector("[data-pvfd='lcd-video']");
     if (!video) {
       video = document.createElement("video");
       video.className = "pvfd-lcd-video";
       video.setAttribute("data-pvfd", "lcd-video");
       video.setAttribute("aria-hidden", "true");
-      lcd.insertBefore(video, probe.nextSibling);
+      lcd.insertBefore(video, lcd.firstChild);
       domChanged = true;
     }
 
@@ -2075,8 +2030,7 @@
       const errorCode = video.error && typeof video.error.code === "number" ? video.error.code : "unknown";
       const errorMessage = video.error && video.error.message ? video.error.message : "unavailable";
       console.warn(`[PVFD] OEL WebM proof: video error clip=${clipKey} code=${errorCode} message=${errorMessage}`);
-      // EJECT easter egg pipes through the same cache resolver as
-      // OEL clips, so leave its src alone if eject is active.
+      // The clip is paused on purpose while EJECT owns the LCD.
       if (video.dataset.pvfdEjectActive === "1") return;
       // A gauge clip detaches the video src (renderGaugeClip), which can fire a
       // benign empty-src 'error'. Never flip the LCD to "error" while gauges own it.
@@ -2822,12 +2776,9 @@
     oelWebmSourceMap = {};
     console.log("[PVFD] OEL WebM cache: starting population");
 
-    // EJECTING.webm rides the same IndexedDB + gh-pages pipeline as
-    // the OEL clips — no special-cased URL discovery, no link-element
-    // scraping. We just pass a clip-shaped object to the resolver.
+    // State-flash beds — ride the same IndexedDB + gh-pages pipeline as the
+    // OEL clips, as clip-shaped objects passed to the resolver.
     const extras = [
-      { id: "ejecting-easter-egg", assetName: "EJECTING.webm" },
-      // State-flash beds — ride the same IndexedDB + gh-pages pipeline.
       { id: "sf-bed-particles", assetName: "pvfd_bed_particles.webm" },
       { id: "sf-bed-streaks",   assetName: "pvfd_bed_streaks.webm" },
       { id: "sf-bed-helix",     assetName: "pvfd_bed_helix.webm" },
@@ -3095,7 +3046,6 @@
       return false;
     }
     ensureOelVideoMarkup();
-    logOelCanvasRendererDisabled();
 
     const dom = getPvfdDom();
     const video = dom.lcdVideo;
@@ -3427,12 +3377,6 @@
     const activeClip = getActiveOelClip();
     const label = String(activeClip && (activeClip.label || activeClip.name) || "WEBM");
     return label.slice(0, maxLen).toUpperCase();
-  }
-
-  function logOelCanvasRendererDisabled() {
-    if (oelCanvasRendererDisabledLogged) return;
-    oelCanvasRendererDisabledLogged = true;
-    console.log("[PVFD] hard-disabled old LKD canvas renderer");
   }
 
   function notifyPvfd(message) {
@@ -3839,17 +3783,15 @@
   // Current sequence: a state-flash "EJECT" takeover on the LCD, then the
   // chassis and the whole Spotify shell blank out — sweeping tint scan-line
   // into total darkness — and a STANDING BY indicator settles in. Any user
-  // input wakes it back through the reverse sweep. The old vault-boy
-  // EJECTING.webm src-swap is retired (state-flash replaced it); the asset
-  // still registers with the OEL cache pipeline, it just no longer plays.
+  // input wakes it back through the reverse sweep.
   //
   // Spotify desktop's window minimize is not reachable from renderer
   // JS in this build (OS-rendered title bar, no Platform API), so we
   // do a thematic on-chassis blackout instead.
-  const EJECT_SEQUENCE_MS = 2000; // was 3900 (EJECTING.webm runtime); now ~= state-flash length
+  const EJECT_SEQUENCE_MS = 2000; // ~= state-flash length
   const EJECT_BLANK_TRANSITION_MS = 700;
   // ejectInFlight covers the *entire* easter-egg lifecycle: from click
-  // through webm playback, blanking transition, blanked hold, and up
+  // through the state flash, blanking transition, blanked hold, and up
   // until a wake-input fires. The EJECT button click handler bails on
   // this flag, so re-clicking during any phase is a no-op.
   let ejectInFlight = false;
@@ -4064,7 +4006,7 @@
     }
 
     ejectInFlight = true;
-    playStateFlash("eject"); // new state-flash replaces the vault-boy EJECT overlay
+    playStateFlash("eject");
 
     // Eject cancels BAND too — fm audio is "media" by the same metaphor.
     if (bandPresetIdx >= 0) {
@@ -4082,17 +4024,10 @@
       if (ejectSavedWasPlaying) Spicetify.Player.pause();
     });
 
-
-    // State-flash replaces the vault-boy easter egg — no EJECTING.webm swap and
-    // no "COME BACK SOON" overlay. Freeze the OEL video (pvfdEjectActive keeps
-    // the OEL sync from touching it); the flash + scanline blank carry the visual.
+    // Freeze the OEL video (pvfdEjectActive keeps the OEL sync from touching
+    // it); the flash + scanline blank carry the visual.
     video.dataset.pvfdEjectActive = "1";
     safe(() => video.pause());
-
-    // Publish the active tint's hue-rotate amount as a CSS var so the
-    // eject filter chain can apply it directly to the video.
-    const ejectDeg = (typeof TINT_HUE_DEG !== "undefined" && TINT_HUE_DEG[tintIdx]) || 0;
-    chassis.style.setProperty("--pvfd-eject-tint-deg", ejectDeg + "deg");
 
     chassis.setAttribute("data-pvfd-state", "ejecting");
 
@@ -4109,10 +4044,9 @@
   function finishEjectSequence() {
     if (!chassis) { ejectInFlight = false; return; }
 
-    // Transition: ejecting → blanking. Keep tint-deg around for the
-    // scan-line color. The CSS @keyframes for the scan-line runs once
-    // (EJECT_BLANK_TRANSITION_MS); after that the LCDs stay black via
-    // the data-pvfd-state="blanked" rules.
+    // Transition: ejecting → blanking. The CSS @keyframes for the scan-line
+    // runs once (EJECT_BLANK_TRANSITION_MS); after that the LCDs stay black
+    // via the data-pvfd-state="blanked" rules.
     chassis.setAttribute("data-pvfd-state", "blanking");
 
     // Mirror onto <html> so page-level CSS scopes (html[data-pvfd-state=…])
@@ -4130,7 +4064,6 @@
     const video = dom.lcdVideo;
     if (video) {
       delete video.dataset.pvfdEjectActive;
-      video.loop = true;
       safe(() => video.pause());
     }
 
@@ -4314,10 +4247,7 @@
   }
 
   function finishEjectRestore() {
-    if (chassis) {
-      chassis.removeAttribute("data-pvfd-state");
-      chassis.style.removeProperty("--pvfd-eject-tint-deg");
-    }
+    if (chassis) chassis.removeAttribute("data-pvfd-state");
 
     document.documentElement.removeAttribute("data-pvfd-state");
     tearDownPageBlanket();
@@ -4641,8 +4571,6 @@
     if (pvfdDom && pvfdDom.chassis === chassis) return pvfdDom;
     pvfdDom = {
       chassis,
-      menuPanel: chassis.querySelector("[data-pvfd='menu-panel']"),
-      menuMain: chassis.querySelector("[data-pvfd='menu-main']"),
       menu: {
         oel: chassis.querySelector("[data-pvfd='menu-oel']"),
         demo: chassis.querySelector("[data-pvfd='menu-demo']"),
@@ -4704,11 +4632,9 @@
       progress: chassis.querySelector(".pvfd-meta-progress"),
       progressText: chassis.querySelector(".pvfd-progress-text"),
       lcd: chassis.querySelector(".pvfd-lcd"),
-      lcdCanvas: chassis.querySelector(".pvfd-lcd-canvas"),
       lcdStatus: chassis.querySelector("[data-pvfd='lcd-status']"),
       lcdClock: chassis.querySelector("[data-pvfd='lcd-clock']"),
       lcdVideo: chassis.querySelector("[data-pvfd='lcd-video']"),
-      lcdVideoProbe: chassis.querySelector("[data-pvfd='lcd-video-probe']"),
       oelSting: chassis.querySelector("[data-pvfd='oel-sting']"),
       pulseLock: chassis.querySelector("[data-pvfd='pulse-lock']"),
       knobArc: chassis.querySelector(".pvfd-knob-led-arc"),
@@ -4837,14 +4763,6 @@
      Otherwise the function early-exits when nothing relevant changed —
      critical for performance because syncCurrentTrackFromPlayer calls this
      ~1.7×/sec and the measurement triggers a forced layout. */
-  function metaPlaybackGlyph(playing) {
-    // Action semantics, matching the transport play key (and this glyph's own
-    // Pause/Play tooltip): show the action a press will take. Previously this
-    // was status semantics (a play sign while playing), which read as "unsynced" next
-    // to the transport key showing pause at the same moment.
-    return playing ? PVFD_META_PAUSE_GLYPH : PVFD_PLAY_GLYPH;
-  }
-
   function makeMetaSingleText(label) {
     return label;
   }
@@ -4857,8 +4775,9 @@
 
   function updateMetaPlaybackGlyph(dom, playing) {
     if (!dom || !dom.metaGlyph) return;
-    const glyph = metaPlaybackGlyph(playing);
-    setTextIfChanged(dom.metaGlyph, glyph);
+    // The sheet draws the icon from these classes. Action semantics, matching
+    // the transport play key and this button's own tooltip: it shows what a
+    // press will do, so .playing draws pause.
     dom.metaGlyph.classList.toggle("playing", !!playing);
     dom.metaGlyph.classList.toggle("paused", !playing);
     setAttrIfChanged(dom.metaGlyph, "title", playing ? "Pause" : "Play");
@@ -7930,8 +7849,6 @@
     document.documentElement.setAttribute("data-pvfd-performance", perfName);
     if (document.body) document.body.setAttribute("data-pvfd-performance", perfName);
     if (persist) safe(() => window.localStorage.setItem(PERF_STORAGE_KEY, perf.label));
-    clearAllClipRenderCaches(!perf.keepPreviousClipCache);
-    if (perf.releaseInactiveClipBytes) releaseInactiveClipBytes(CLIPS[clipIdx] || null);
     scheduleSizeCanvas();
     applyLcdFilter();
     markStaticReadoutsDirty();
@@ -8023,7 +7940,6 @@
 
   function applyOelDisplayMode(persist = false) {
     if (chassis) chassis.setAttribute("data-pvfd-oel-display", oelDisplayEnabled ? "on" : "off");
-    logOelCanvasRendererDisabled();
     if (canvas) canvas.style.display = "";
     const dom = getPvfdDom();
     syncOelColorModeAttributes();
@@ -8053,7 +7969,6 @@
   }
 
   function cycleClipMode() {
-    logOelCanvasRendererDisabled();
     if (!getOelClips().length) return;
     setActiveClip(clipIdx + 1, true);
     const clipBtn = chassis && chassis.querySelector("[data-pvfd='clip']");
@@ -11558,31 +11473,6 @@
     });
   }
 
-  function clearClipRenderCache(clip, clearPrevious = true) {
-    if (!clip) return;
-    if (clip.renderCache) {
-      clip.renderCache.frames = [];
-      clip.renderCache.recentFrames = [];
-      clip.renderCache = null;
-    }
-    if (clearPrevious && clip.lastReadyRenderCache) {
-      clip.lastReadyRenderCache.frames = [];
-      clip.lastReadyRenderCache = null;
-    }
-  }
-
-  function clearAllClipRenderCaches(clearPrevious = true, exceptClip = null) {
-    CLIPS.forEach((clip) => {
-      if (clip !== exceptClip) clearClipRenderCache(clip, clearPrevious);
-    });
-  }
-
-  function releaseInactiveClipBytes(activeClip) {
-    CLIPS.forEach((clip) => {
-      if (clip !== activeClip) clip.bytes = null;
-    });
-  }
-
   function setActiveClip(idx, persist = false) {
     const clips = getOelClips();
     if (!clips.length) return;
@@ -11595,10 +11485,6 @@
     if (persist) safe(() => window.localStorage.setItem(CLIP_STORAGE_KEY, clipStorageId(activeClip, clipIdx)));
     markStaticReadoutsDirty();
     updateMenuPanel();
-  }
-
-  function markClipCacheRebuildStress(ms = CLIP_CACHE_ROUTE_REBUILD_BLOCK_MS) {
-    clipCacheRebuildBlockedUntil = Math.max(clipCacheRebuildBlockedUntil, performance.now() + ms);
   }
 
   function syncCurrentTrackFromPlayer(force = false, ts = performance.now()) {
@@ -11979,9 +11865,6 @@
       pvfdPerfEnd("mainLoopTotal", perfAt);
       return;
     }
-
-    const w = canvasCssW;
-    const h = canvasCssH;
 
     const timing = getSampledPlaybackTiming(ts);
     const progressMs = getDisplayProgressMs(ts, timing);
@@ -12871,8 +12754,7 @@
       if (mainViewHit) {
         pvfdMutationWork.mainViewChurn = true;
         pvfdMutationWork.routeMaybeChanged = true;
-        beginRouteChurn(CLIP_CACHE_ROUTE_REBUILD_BLOCK_MS);
-        markClipCacheRebuildStress(CLIP_CACHE_ROUTE_REBUILD_BLOCK_MS);
+        beginRouteChurn(MAIN_VIEW_CHURN_SUPPRESS_MS);
       }
     }
     if (!pvfdMutationWork.searchRoot && isLibrarySearchMutationScope(el)) {

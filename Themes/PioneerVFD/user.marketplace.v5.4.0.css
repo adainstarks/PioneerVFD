@@ -91,13 +91,11 @@
      anywhere that needs `rgba(var(--pvfd-chrome-text-rgb), a)` works app-wide. */
   --pvfd-chrome-text:        #1a2030;
   --pvfd-chrome-text-rgb:    26, 32, 48;
-  --pvfd-chrome-text-shadow: 0 1px 0 rgba(255,255,255,0.45);
   --pvfd-chrome-label-rgb:   216, 220, 224;  /* #d8dce0 silk-screen labels */
   --pvfd-chrome-dab-rgb:     194, 216, 232;  /* #c2d8e8 silk-screen DAB label */
 
   --pvfd-player-height: 232px;
   --pvfd-app-bg:      #0d1117;
-  --pvfd-app-bg-2:    #111721;
   --pvfd-panel-bg:    #151b24;
   --pvfd-panel-bg-2:  #1a202a;
   --pvfd-panel-edge:  #273240;
@@ -129,20 +127,13 @@
   --pvfd-accent-dim: rgba(var(--pvfd-accent-dim-rgb), 0.72);
 
   /* Legacy aliases so old home/album rules can be converted without rewriting everything */
-  --pvfd-home-light-rgb:       var(--pvfd-light-rgb);
-  --pvfd-home-light-mid-rgb:   var(--pvfd-light-mid-rgb);
   --pvfd-home-light-deep-rgb:  var(--pvfd-light-deep-rgb);
 
-  --pvfd-album-light-rgb:      var(--pvfd-light-rgb);
-  --pvfd-album-light-mid-rgb:  var(--pvfd-light-mid-rgb);
-  --pvfd-album-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-text-main:       var(--pvfd-cyan);
   --pvfd-text-bright:     #effcff;
   --pvfd-text-bright-rgb: 239, 252, 255;  /* #effcff cyan tint */
   --pvfd-text-muted:      rgba(var(--pvfd-light-rgb), 0.72);
-  --pvfd-text-dim:        rgba(var(--pvfd-light-rgb), 0.52);
-  --pvfd-text-shadow:     0 0 3px rgba(var(--pvfd-light-rgb), 0.42);
 
   --pvfd-green:       #b8e896;
   --pvfd-green-deep:  #6aa030;
@@ -150,7 +141,6 @@
   --pvfd-red:         #ff5060;
 
   --pvfd-glow-cyan:   0 0 3px rgba(var(--pvfd-light-rgb), 0.85), 0 0 7px rgba(var(--pvfd-light-mid-rgb), 0.38);
-  --pvfd-glow-green:  0 0 4px rgba(var(--pvfd-green-rgb), 0.6);
 
   /* Font fallback for scripts the theme faces do not cover. Every theme font
      stack ends in this, so setting it to a font for your language (e.g.
@@ -1562,15 +1552,6 @@ body.pvfd-knob-glow-on .pvfd-knob.dragging .pvfd-knob-led-arc {
   box-shadow: inset 0 0 0 1px rgba(0,0,0,0.9), inset 0 0 20px rgba(var(--pvfd-light-deep-rgb), 0.6);
   position: relative; overflow: hidden; height: 100%;
 }
-.pvfd-lcd-video-probe {
-  position: absolute;
-  inset: 0;
-  width: 0;
-  height: 0;
-  opacity: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
 .pvfd-lcd-video {
   position: absolute;
   inset: 0;
@@ -1972,8 +1953,8 @@ body.pvfd-scroll-bounce .pvfd-meta-track[data-pvfd-overflow="yes"] .pvfd-meta-tr
 /* Play/pause icon = one absolutely-centered SVG mask. Geometry only — no
    font family, no baseline, no line-box — so it can't shift between fonts,
    between play/pause, or across zoom (issue #33). Play and pause share the
-   exact same box and centering; only the mask shape swaps. The ▶/Ⅱ text JS
-   writes is hidden (color transparent). */
+   exact same box and centering; only the mask shape swaps. The button has no
+   text; the hiding below is for an extension file from before that. */
 .pvfd-meta-glyph {
   all: unset;
   position: relative;
@@ -2093,7 +2074,6 @@ body[data-pvfd-tint],
 
   --pvfd-chrome-text: #1a2030;
   --pvfd-chrome-text-rgb: 26, 32, 48;
-  --pvfd-chrome-text-shadow: 0 1px 0 rgba(255,255,255,0.45);
 
   --pvfd-player-height: 232px;
 }
@@ -2116,7 +2096,6 @@ body.pvfd-chrome-dark,
 
   --pvfd-chrome-text: var(--pvfd-cyan);
   --pvfd-chrome-text-rgb: var(--pvfd-light-rgb);
-  --pvfd-chrome-text-shadow: none;
 
   /* Grid-gap fill behind the library / main-view / now-playing-view panels.
      Spotify's default reads as silver against the dark panel surfaces; this
@@ -2256,21 +2235,17 @@ body.pvfd-chrome-dark .pvfd-faceplate {
 body[data-pvfd-tint],
 .pvfd-chassis[data-pvfd-tint] {
   --pvfd-app-bg: var(--pvfd-lcd-void);
-  --pvfd-app-bg-2: var(--pvfd-lcd-deep);
 
   --pvfd-panel-bg: rgba(var(--pvfd-accent-dim-rgb), 0.22);
   --pvfd-panel-bg-2: rgba(var(--pvfd-light-deep-rgb), 0.14);
   --pvfd-panel-edge: rgba(var(--pvfd-light-deep-rgb), 0.34);
 
-  --pvfd-page-glow-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-green:       #b8e896;
   --pvfd-green-deep:  #6aa030;
   --pvfd-green-rgb:   184, 232, 150;
   --pvfd-red:         #ff5060;
 
-  --pvfd-glow-green:
-    0 0 4px rgba(var(--pvfd-green-rgb), 0.6);
 
   --pvfd-font-pixel: "VT323", "Share Tech Mono", "Courier New", var(--pvfd-font-local);
   --pvfd-font-vfd: "VT323", var(--pvfd-font-local);
@@ -2302,24 +2277,15 @@ body.pvfd-tint-cyan,
 
   --pvfd-chrome-text: #1a2030;
   --pvfd-chrome-text-rgb: 26, 32, 48;
-  --pvfd-chrome-text-shadow: 0 1px 0 rgba(255,255,255,0.45);
 
-  --pvfd-page-glow-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-text-main: var(--pvfd-cyan);
   --pvfd-text-bright: #effcff;
   --pvfd-text-bright-rgb: 239, 252, 255;
   --pvfd-text-muted: rgba(var(--pvfd-light-rgb), 0.72);
-  --pvfd-text-dim: rgba(var(--pvfd-light-rgb), 0.52);
-  --pvfd-text-shadow: 0 0 3px rgba(var(--pvfd-light-rgb), 0.42);
 
-  --pvfd-home-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-home-light-mid-rgb: var(--pvfd-light-mid-rgb);
   --pvfd-home-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
-  --pvfd-album-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-album-light-mid-rgb: var(--pvfd-light-mid-rgb);
-  --pvfd-album-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-glow-cyan:
     0 0 3px rgba(var(--pvfd-light-rgb), 0.85),
@@ -2357,24 +2323,15 @@ body.pvfd-tint-adaptive,
 
   --pvfd-chrome-text: #1a2030;
   --pvfd-chrome-text-rgb: 26, 32, 48;
-  --pvfd-chrome-text-shadow: 0 1px 0 rgba(255,255,255,0.45);
 
-  --pvfd-page-glow-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-text-main: var(--pvfd-cyan);
   --pvfd-text-bright: #effcff;
   --pvfd-text-bright-rgb: 239, 252, 255;
   --pvfd-text-muted: rgba(var(--pvfd-light-rgb), 0.72);
-  --pvfd-text-dim: rgba(var(--pvfd-light-rgb), 0.52);
-  --pvfd-text-shadow: 0 0 3px rgba(var(--pvfd-light-rgb), 0.42);
 
-  --pvfd-home-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-home-light-mid-rgb: var(--pvfd-light-mid-rgb);
   --pvfd-home-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
-  --pvfd-album-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-album-light-mid-rgb: var(--pvfd-light-mid-rgb);
-  --pvfd-album-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-glow-cyan:
     0 0 3px rgba(var(--pvfd-light-rgb), 0.85),
@@ -2406,24 +2363,15 @@ body.pvfd-tint-amber,
 
   --pvfd-chrome-text: #241909;
   --pvfd-chrome-text-rgb: 36, 25, 9;
-  --pvfd-chrome-text-shadow: 0 1px 0 rgba(255,245,220,0.55);
 
-  --pvfd-page-glow-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-text-main: var(--pvfd-cyan);
   --pvfd-text-bright: #fff6df;
   --pvfd-text-bright-rgb: 255, 246, 223;
   --pvfd-text-muted: rgba(var(--pvfd-light-rgb), 0.72);
-  --pvfd-text-dim: rgba(var(--pvfd-light-rgb), 0.52);
-  --pvfd-text-shadow: 0 0 3px rgba(var(--pvfd-light-rgb), 0.42);
 
-  --pvfd-home-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-home-light-mid-rgb: var(--pvfd-light-mid-rgb);
   --pvfd-home-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
-  --pvfd-album-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-album-light-mid-rgb: var(--pvfd-light-mid-rgb);
-  --pvfd-album-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-glow-cyan:
     0 0 3px rgba(var(--pvfd-light-rgb), 0.88),
@@ -2455,24 +2403,15 @@ body.pvfd-tint-violet,
 
   --pvfd-chrome-text: #1c1032;
   --pvfd-chrome-text-rgb: 28, 16, 50;
-  --pvfd-chrome-text-shadow: 0 1px 0 rgba(224,214,255,0.48);
 
-  --pvfd-page-glow-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-text-main: var(--pvfd-cyan);
   --pvfd-text-bright: #f4eaff;
   --pvfd-text-bright-rgb: 244, 234, 255;
   --pvfd-text-muted: rgba(var(--pvfd-light-rgb), 0.72);
-  --pvfd-text-dim: rgba(var(--pvfd-light-rgb), 0.52);
-  --pvfd-text-shadow: 0 0 3px rgba(var(--pvfd-light-rgb), 0.42);
 
-  --pvfd-home-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-home-light-mid-rgb: var(--pvfd-light-mid-rgb);
   --pvfd-home-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
-  --pvfd-album-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-album-light-mid-rgb: var(--pvfd-light-mid-rgb);
-  --pvfd-album-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-glow-cyan:
     0 0 3px rgba(var(--pvfd-light-rgb), 0.88),
@@ -2504,24 +2443,15 @@ body.pvfd-tint-teal,
 
   --pvfd-chrome-text: #0e2820;
   --pvfd-chrome-text-rgb: 14, 40, 32;
-  --pvfd-chrome-text-shadow: 0 1px 0 rgba(235,255,250,0.50);
 
-  --pvfd-page-glow-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-text-main: var(--pvfd-cyan);
   --pvfd-text-bright: #effff8;
   --pvfd-text-bright-rgb: 239, 255, 248;
   --pvfd-text-muted: rgba(var(--pvfd-light-rgb), 0.72);
-  --pvfd-text-dim: rgba(var(--pvfd-light-rgb), 0.52);
-  --pvfd-text-shadow: 0 0 3px rgba(var(--pvfd-light-rgb), 0.42);
 
-  --pvfd-home-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-home-light-mid-rgb: var(--pvfd-light-mid-rgb);
   --pvfd-home-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
-  --pvfd-album-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-album-light-mid-rgb: var(--pvfd-light-mid-rgb);
-  --pvfd-album-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-glow-cyan:
     0 0 3px rgba(var(--pvfd-light-rgb), 0.88),
@@ -2553,24 +2483,15 @@ body.pvfd-tint-lime,
 
   --pvfd-chrome-text: #1f2808;
   --pvfd-chrome-text-rgb: 31, 40, 8;
-  --pvfd-chrome-text-shadow: 0 1px 0 rgba(250,255,235,0.50);
 
-  --pvfd-page-glow-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-text-main: var(--pvfd-cyan);
   --pvfd-text-bright: #f8ffef;
   --pvfd-text-bright-rgb: 248, 255, 239;
   --pvfd-text-muted: rgba(var(--pvfd-light-rgb), 0.72);
-  --pvfd-text-dim: rgba(var(--pvfd-light-rgb), 0.52);
-  --pvfd-text-shadow: 0 0 3px rgba(var(--pvfd-light-rgb), 0.42);
 
-  --pvfd-home-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-home-light-mid-rgb: var(--pvfd-light-mid-rgb);
   --pvfd-home-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
-  --pvfd-album-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-album-light-mid-rgb: var(--pvfd-light-mid-rgb);
-  --pvfd-album-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-glow-cyan:
     0 0 3px rgba(var(--pvfd-light-rgb), 0.88),
@@ -2602,24 +2523,15 @@ body.pvfd-tint-orange,
 
   --pvfd-chrome-text: #2c1808;
   --pvfd-chrome-text-rgb: 44, 24, 8;
-  --pvfd-chrome-text-shadow: 0 1px 0 rgba(255,245,225,0.55);
 
-  --pvfd-page-glow-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-text-main: var(--pvfd-cyan);
   --pvfd-text-bright: #fff5e6;
   --pvfd-text-bright-rgb: 255, 245, 230;
   --pvfd-text-muted: rgba(var(--pvfd-light-rgb), 0.72);
-  --pvfd-text-dim: rgba(var(--pvfd-light-rgb), 0.52);
-  --pvfd-text-shadow: 0 0 3px rgba(var(--pvfd-light-rgb), 0.42);
 
-  --pvfd-home-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-home-light-mid-rgb: var(--pvfd-light-mid-rgb);
   --pvfd-home-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
-  --pvfd-album-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-album-light-mid-rgb: var(--pvfd-light-mid-rgb);
-  --pvfd-album-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-glow-cyan:
     0 0 3px rgba(var(--pvfd-light-rgb), 0.88),
@@ -2651,24 +2563,15 @@ body.pvfd-tint-red,
 
   --pvfd-chrome-text: #2c0c0e;
   --pvfd-chrome-text-rgb: 44, 12, 14;
-  --pvfd-chrome-text-shadow: 0 1px 0 rgba(255,235,235,0.55);
 
-  --pvfd-page-glow-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-text-main: var(--pvfd-cyan);
   --pvfd-text-bright: #ffe8e8;
   --pvfd-text-bright-rgb: 255, 232, 232;
   --pvfd-text-muted: rgba(var(--pvfd-light-rgb), 0.72);
-  --pvfd-text-dim: rgba(var(--pvfd-light-rgb), 0.52);
-  --pvfd-text-shadow: 0 0 3px rgba(var(--pvfd-light-rgb), 0.42);
 
-  --pvfd-home-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-home-light-mid-rgb: var(--pvfd-light-mid-rgb);
   --pvfd-home-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
-  --pvfd-album-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-album-light-mid-rgb: var(--pvfd-light-mid-rgb);
-  --pvfd-album-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-glow-cyan:
     0 0 3px rgba(var(--pvfd-light-rgb), 0.88),
@@ -2700,24 +2603,15 @@ body.pvfd-tint-pink,
 
   --pvfd-chrome-text: #2c0c1c;
   --pvfd-chrome-text-rgb: 44, 12, 28;
-  --pvfd-chrome-text-shadow: 0 1px 0 rgba(255,235,245,0.55);
 
-  --pvfd-page-glow-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-text-main: var(--pvfd-cyan);
   --pvfd-text-bright: #ffe8f3;
   --pvfd-text-bright-rgb: 255, 232, 243;
   --pvfd-text-muted: rgba(var(--pvfd-light-rgb), 0.72);
-  --pvfd-text-dim: rgba(var(--pvfd-light-rgb), 0.52);
-  --pvfd-text-shadow: 0 0 3px rgba(var(--pvfd-light-rgb), 0.42);
 
-  --pvfd-home-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-home-light-mid-rgb: var(--pvfd-light-mid-rgb);
   --pvfd-home-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
-  --pvfd-album-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-album-light-mid-rgb: var(--pvfd-light-mid-rgb);
-  --pvfd-album-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-glow-cyan:
     0 0 3px rgba(var(--pvfd-light-rgb), 0.88),
@@ -2749,24 +2643,15 @@ body.pvfd-tint-magenta,
 
   --pvfd-chrome-text: #22082c;
   --pvfd-chrome-text-rgb: 34, 8, 44;
-  --pvfd-chrome-text-shadow: 0 1px 0 rgba(248,235,255,0.55);
 
-  --pvfd-page-glow-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-text-main: var(--pvfd-cyan);
   --pvfd-text-bright: #f9e8ff;
   --pvfd-text-bright-rgb: 249, 232, 255;
   --pvfd-text-muted: rgba(var(--pvfd-light-rgb), 0.72);
-  --pvfd-text-dim: rgba(var(--pvfd-light-rgb), 0.52);
-  --pvfd-text-shadow: 0 0 3px rgba(var(--pvfd-light-rgb), 0.42);
 
-  --pvfd-home-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-home-light-mid-rgb: var(--pvfd-light-mid-rgb);
   --pvfd-home-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
-  --pvfd-album-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-album-light-mid-rgb: var(--pvfd-light-mid-rgb);
-  --pvfd-album-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-glow-cyan:
     0 0 3px rgba(var(--pvfd-light-rgb), 0.88),
@@ -2798,24 +2683,15 @@ body.pvfd-tint-blue,
 
   --pvfd-chrome-text: #06142c;
   --pvfd-chrome-text-rgb: 6, 20, 44;
-  --pvfd-chrome-text-shadow: 0 1px 0 rgba(225,240,255,0.55);
 
-  --pvfd-page-glow-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-text-main: var(--pvfd-cyan);
   --pvfd-text-bright: #e8f3ff;
   --pvfd-text-bright-rgb: 232, 243, 255;
   --pvfd-text-muted: rgba(var(--pvfd-light-rgb), 0.72);
-  --pvfd-text-dim: rgba(var(--pvfd-light-rgb), 0.52);
-  --pvfd-text-shadow: 0 0 3px rgba(var(--pvfd-light-rgb), 0.42);
 
-  --pvfd-home-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-home-light-mid-rgb: var(--pvfd-light-mid-rgb);
   --pvfd-home-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
-  --pvfd-album-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-album-light-mid-rgb: var(--pvfd-light-mid-rgb);
-  --pvfd-album-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-glow-cyan:
     0 0 3px rgba(var(--pvfd-light-rgb), 0.88),
@@ -2848,24 +2724,15 @@ body.pvfd-tint-green,
 
   --pvfd-chrome-text: #0e1d12;
   --pvfd-chrome-text-rgb: 14, 29, 18;
-  --pvfd-chrome-text-shadow: 0 1px 0 rgba(220,255,228,0.45);
 
-  --pvfd-page-glow-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-text-main: var(--pvfd-cyan);
   --pvfd-text-bright: #effff0;
   --pvfd-text-bright-rgb: 239, 255, 240;
   --pvfd-text-muted: rgba(var(--pvfd-light-rgb), 0.72);
-  --pvfd-text-dim: rgba(var(--pvfd-light-rgb), 0.52);
-  --pvfd-text-shadow: 0 0 3px rgba(var(--pvfd-light-rgb), 0.42);
 
-  --pvfd-home-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-home-light-mid-rgb: var(--pvfd-light-mid-rgb);
   --pvfd-home-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
-  --pvfd-album-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-album-light-mid-rgb: var(--pvfd-light-mid-rgb);
-  --pvfd-album-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-glow-cyan:
     0 0 3px rgba(var(--pvfd-light-rgb), 0.88),
@@ -2898,24 +2765,15 @@ body.pvfd-tint-yellow,
 
   --pvfd-chrome-text: #1f1c08;
   --pvfd-chrome-text-rgb: 31, 28, 8;
-  --pvfd-chrome-text-shadow: 0 1px 0 rgba(255,250,210,0.50);
 
-  --pvfd-page-glow-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-text-main: var(--pvfd-cyan);
   --pvfd-text-bright: #fffce0;
   --pvfd-text-bright-rgb: 255, 252, 224;
   --pvfd-text-muted: rgba(var(--pvfd-light-rgb), 0.72);
-  --pvfd-text-dim: rgba(var(--pvfd-light-rgb), 0.52);
-  --pvfd-text-shadow: 0 0 3px rgba(var(--pvfd-light-rgb), 0.42);
 
-  --pvfd-home-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-home-light-mid-rgb: var(--pvfd-light-mid-rgb);
   --pvfd-home-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
-  --pvfd-album-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-album-light-mid-rgb: var(--pvfd-light-mid-rgb);
-  --pvfd-album-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-glow-cyan:
     0 0 3px rgba(var(--pvfd-light-rgb), 0.88),
@@ -2948,24 +2806,15 @@ body.pvfd-tint-indigo,
 
   --pvfd-chrome-text: #111633;
   --pvfd-chrome-text-rgb: 17, 22, 51;
-  --pvfd-chrome-text-shadow: 0 1px 0 rgba(210,218,255,0.45);
 
-  --pvfd-page-glow-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-text-main: var(--pvfd-cyan);
   --pvfd-text-bright: #ece8ff;
   --pvfd-text-bright-rgb: 236, 232, 255;
   --pvfd-text-muted: rgba(var(--pvfd-light-rgb), 0.72);
-  --pvfd-text-dim: rgba(var(--pvfd-light-rgb), 0.52);
-  --pvfd-text-shadow: 0 0 3px rgba(var(--pvfd-light-rgb), 0.42);
 
-  --pvfd-home-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-home-light-mid-rgb: var(--pvfd-light-mid-rgb);
   --pvfd-home-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
-  --pvfd-album-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-album-light-mid-rgb: var(--pvfd-light-mid-rgb);
-  --pvfd-album-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-glow-cyan:
     0 0 3px rgba(var(--pvfd-light-rgb), 0.88),
@@ -3002,24 +2851,15 @@ html.pvfd-tint-bow {
 
   --pvfd-chrome-text: #0a0a0a;
   --pvfd-chrome-text-rgb: 10, 10, 10;
-  --pvfd-chrome-text-shadow: none;
 
-  --pvfd-page-glow-rgb: 200, 200, 200;
 
   --pvfd-text-main: var(--pvfd-cyan);
   --pvfd-text-bright: #000000;
   --pvfd-text-bright-rgb: 0, 0, 0;
   --pvfd-text-muted: rgba(0, 0, 0, 0.62);
-  --pvfd-text-dim: rgba(0, 0, 0, 0.42);
-  --pvfd-text-shadow: none;
 
-  --pvfd-home-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-home-light-mid-rgb: var(--pvfd-light-mid-rgb);
   --pvfd-home-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
-  --pvfd-album-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-album-light-mid-rgb: var(--pvfd-light-mid-rgb);
-  --pvfd-album-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-glow-cyan: none;
 
@@ -3065,24 +2905,15 @@ html.pvfd-tint-bow {
 
   --pvfd-chrome-text: #e8e8e8;
   --pvfd-chrome-text-rgb: 232, 232, 232;
-  --pvfd-chrome-text-shadow: none;
 
-  --pvfd-page-glow-rgb: 136, 136, 136;
 
   --pvfd-text-main: var(--pvfd-cyan);
   --pvfd-text-bright: #ffffff;
   --pvfd-text-bright-rgb: 255, 255, 255;
   --pvfd-text-muted: rgba(255, 255, 255, 0.62);
-  --pvfd-text-dim: rgba(255, 255, 255, 0.42);
-  --pvfd-text-shadow: none;
 
-  --pvfd-home-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-home-light-mid-rgb: var(--pvfd-light-mid-rgb);
   --pvfd-home-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
-  --pvfd-album-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-album-light-mid-rgb: var(--pvfd-light-mid-rgb);
-  --pvfd-album-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-glow-cyan: none;
 }
@@ -3111,7 +2942,6 @@ html.pvfd-tint-bow {
   --pvfd-text-bright: #000000;
   --pvfd-text-bright-rgb: 0, 0, 0;
   --pvfd-text-muted: rgba(0, 0, 0, 0.62);
-  --pvfd-text-dim: rgba(0, 0, 0, 0.42);
 
   --pvfd-green: #1d6b2a;
   --pvfd-green-rgb: 29, 107, 42;
@@ -3184,24 +3014,15 @@ body.pvfd-tint-wob,
 
   --pvfd-chrome-text: #e8e8e8;
   --pvfd-chrome-text-rgb: 232, 232, 232;
-  --pvfd-chrome-text-shadow: none;
 
-  --pvfd-page-glow-rgb: 136, 136, 136;
 
   --pvfd-text-main: var(--pvfd-cyan);
   --pvfd-text-bright: #ffffff;
   --pvfd-text-bright-rgb: 255, 255, 255;
   --pvfd-text-muted: rgba(255, 255, 255, 0.62);
-  --pvfd-text-dim: rgba(255, 255, 255, 0.42);
-  --pvfd-text-shadow: none;
 
-  --pvfd-home-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-home-light-mid-rgb: var(--pvfd-light-mid-rgb);
   --pvfd-home-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
-  --pvfd-album-light-rgb: var(--pvfd-light-rgb);
-  --pvfd-album-light-mid-rgb: var(--pvfd-light-mid-rgb);
-  --pvfd-album-light-deep-rgb: var(--pvfd-light-deep-rgb);
 
   --pvfd-glow-cyan: none;
 }
@@ -3386,38 +3207,8 @@ body.pvfd-tint-wob,
     drop-shadow(0 0 11px rgba(var(--pvfd-light-rgb), 1))
     drop-shadow(0 0 2px rgba(255, 255, 255, 0.7)) !important;
 }
-/* EJECT sequence — the easter-egg flow hot-swaps the main OEL <video>
-   element's src to EJECTING.webm (reusing the proven OEL playback
-   pipeline rather than spawning a fresh <video>, which Spotify's
-   autoplay/codec context does not consistently accept). The overlay
-   here is only the chrome around vault-boy: a transparent backdrop so
-   the swapped webm shows through, with EJECTING... anchored at the
-   top and COME BACK SOON anchored at the bottom of the LCD.
-
-   Baseline cyan literals (#89e0f8 etc.) are used here on purpose — the
-   .pvfd-lcd parent already runs a hue-rotate filter that maps baseline
-   cyan onto the active tint. var(--pvfd-cyan) would be pre-rotated and
-   land double-rotated. */
-.pvfd-eject-overlay {
-  position: absolute;
-  inset: 0;
-  display: none;
-  z-index: 12;
-  pointer-events: none;
-}
-.pvfd-chassis.pvfd-state-ejecting .pvfd-eject-overlay {
-  display: block;
-}
-/* Neutralize any inline filter applyLcdFilter() may have set on the LCD.
-   The eject sequence owns the tint pipeline for its 3.9s: the video
-   self-tints via --pvfd-eject-tint-deg in its own filter chain, and
-   the text uses var(--pvfd-cyan) which is already the active tint
-   accent. Parent-level hue-rotate would double-rotate either. */
-.pvfd-chassis.pvfd-state-ejecting .pvfd-lcd {
-  filter: none !important;
-}
 /* ===== POST-EJECT BLANKOUT =====================================
-   After EJECTING.webm finishes, the chassis transitions to a
+   After the EJECTING flash the chassis transitions to a
    "blanking" → "blanked" sequence: a sweeping tint scan-line crosses
    every LCD surface (.pvfd-lcd, .pvfd-meta-lcd, .pvfd-lcd-side), then
    the surfaces go pitch black. Any user input wakes everything (see
@@ -3451,7 +3242,7 @@ body.pvfd-tint-wob,
   overflow: hidden;
 }
 /* Hide all live content (track text, side readouts, webm video,
-   canvas, eject overlay) once we transition to blanking — the LCDs
+   canvas) once we transition to blanking — the LCDs
    should read as powered-down displays. */
 .pvfd-chassis.pvfd-state-blanking .pvfd-lcd > *,
 .pvfd-chassis.pvfd-state-blanking .pvfd-meta-lcd > *,
@@ -3750,115 +3541,8 @@ html.pvfd-state-restoring .pvfd-page-blanket {
     transform: translateX(0);
   }
 }
-/* During ejecting we want the LCD video VISIBLE (it now holds the
-   EJECTING.webm content). The default OEL CSS only un-hides it when
-   data-pvfd-video-state is "active" or "loading"; force-show it for
-   our state instead. */
-/* Center + shrink the vault-boy webm and overlap it pixel-for-pixel
-   with the tintmask. Every positioning property needs !important
-   because the base .pvfd-lcd-video rule uses `inset: 0` (which
-   expands to top/right/bottom/left = 0). Without !important on
-   right/bottom in particular, the element would stretch from
-   top:50%, left:50% all the way to right:0/bottom:0.
-
-   sepia/hue-rotate filters do NOT tint pixel-art reliably (they
-   preserve luminance, so bright pixels stay bright). Multiply blend
-   with a colored backdrop produces a clean single-tone tint
-   regardless of the source's value range. */
-.pvfd-chassis.pvfd-state-ejecting .pvfd-lcd-video,
-.pvfd-chassis.pvfd-state-ejecting .pvfd-eject-tintmask {
-  position: absolute !important;
-  top: 50% !important;
-  left: 50% !important;
-  right: auto !important;
-  bottom: auto !important;
-  height: 64% !important;
-  width: auto !important;
-  aspect-ratio: 246 / 336;
-  max-width: 70%;
-  transform: translate(-50%, -50%) !important;
-  pointer-events: none;
-}
-.pvfd-chassis.pvfd-state-ejecting .pvfd-lcd-video {
-  visibility: visible !important;
-  opacity: 1 !important;
-  object-fit: fill !important;
-  filter: none !important;
-  z-index: 3;
-}
 .pvfd-chassis.pvfd-state-ejecting .pvfd-oel-sting {
   opacity: 0 !important;
-}
-/* Tintmask sits one z-level above the video and multiplies its solid
-   tint color onto the rendered video pixels. White vault-boy pixels
-   multiply with tint = tint; black pixels stay black. */
-.pvfd-eject-tintmask {
-  display: none;
-  background: var(--pvfd-cyan);
-  mix-blend-mode: multiply;
-  z-index: 4;
-}
-.pvfd-chassis.pvfd-state-ejecting .pvfd-eject-tintmask {
-  display: block;
-}
-.pvfd-chassis.pvfd-state-ejecting .pvfd-lcd-canvas,
-.pvfd-chassis.pvfd-state-ejecting .pvfd-oel-tint-wash {
-  opacity: 0 !important;
-}
-/* Text colors use var(--pvfd-cyan) — the tint accent that's already
-   redefined per-tint in the chassis cascade. The LCD's own hue-rotate
-   is disabled when the video is active (applyLcdFilter() delegates
-   tint to the per-video filter in that state), so this text receives
-   no parent rotation and the var resolves directly to the active
-   tint hue. Match for text-shadow via --pvfd-glow-cyan. */
-.pvfd-eject-headline {
-  position: absolute;
-  left: 0; right: 0; top: 6px;
-  text-align: center;
-  color: var(--pvfd-cyan) !important;
-  text-shadow: var(--pvfd-glow-cyan);
-  font-family: "Share Tech Mono", "VT323", var(--pvfd-font-local);
-  font-size: 14px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-}
-/* The trailing "..." was visually shifting EJECTING left of the
-   vault-boy center. Putting the dots in ::after with position: absolute
-   keeps them out of the centering calculation — the inline <span>
-   defines "EJECTING"'s box, the parent's text-align: center centers
-   that span, and the dots ride to the right of the span via left: 100%
-   without contributing to the flow width. */
-.pvfd-eject-headline span {
-  position: relative;
-  display: inline-block;
-}
-.pvfd-eject-headline span::after {
-  content: "...";
-  position: absolute;
-  left: 100%;
-  top: 0;
-  margin-left: 3px;
-  letter-spacing: inherit;
-}
-.pvfd-eject-caption {
-  position: absolute;
-  left: 0; right: 0; bottom: 6px;
-  text-align: center;
-  color: var(--pvfd-cyan) !important;
-  text-shadow: var(--pvfd-glow-cyan);
-  font-family: "Share Tech Mono", "VT323", var(--pvfd-font-local);
-  font-size: 11px;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-}
-/* Smiley glyph alone is +4px so it reads at the same visual weight
-   as the all-caps text. line-height: 0 + vertical-align: middle keeps
-   the larger glyph from pushing the line height — caption's bottom
-   edge stays anchored at bottom: 6px, horizontal centering unchanged. */
-.pvfd-eject-smiley {
-  font-size: 15px;
-  line-height: 0;
-  vertical-align: middle;
 }
 /* Directional hover lighting on the nav disc */
 .pvfd-nav .pvfd-nav-arrow.up:hover ~ .pvfd-nav-button {
@@ -3955,10 +3639,6 @@ html.pvfd-state-restoring .pvfd-page-blanket {
   background: transparent !important;
   visibility: visible !important;
   opacity: 1 !important;
-}
-@keyframes pvfd-lcd-pause-blink {
-  0%, 49.99% { opacity: 1; }
-  50%, 100% { opacity: 0.16; }
 }
 .pvfd-compact-stage .pvfd-lcd-status,
 .pvfd-compact-stage .pvfd-lcd-clock {
@@ -13990,9 +13670,7 @@ body.pvfd-lcd-dseg14 .pvfd-meta-time,
 body.pvfd-lcd-dseg14 .pvfd-side-label,
 body.pvfd-lcd-dseg14 .pvfd-side-model,
 body.pvfd-lcd-dseg14 .pvfd-side-readout,
-body.pvfd-lcd-dseg14 .pvfd-side-readout b,
-body.pvfd-lcd-dseg14 .pvfd-eject-headline,
-body.pvfd-lcd-dseg14 .pvfd-eject-caption {
+body.pvfd-lcd-dseg14 .pvfd-side-readout b {
   font-family: "DSEG14Classic", "Share Tech Mono", "VT323", var(--pvfd-font-local) !important;
 }
 /* DSEG14 — 14-segment italic. Italic tails need extra right padding. */
@@ -14003,9 +13681,7 @@ body.pvfd-lcd-dseg14 .pvfd-meta-time,
 body.pvfd-lcd-dseg14 .pvfd-side-label,
 body.pvfd-lcd-dseg14 .pvfd-side-model,
 body.pvfd-lcd-dseg14 .pvfd-side-readout,
-body.pvfd-lcd-dseg14 .pvfd-side-readout b,
-body.pvfd-lcd-dseg14 .pvfd-eject-headline,
-body.pvfd-lcd-dseg14 .pvfd-eject-caption {
+body.pvfd-lcd-dseg14 .pvfd-side-readout b {
   font-family: "DSEG14Classic", "Share Tech Mono", "VT323", var(--pvfd-font-local) !important;
 }
 body.pvfd-lcd-dseg14 .pvfd-meta-track {
@@ -14059,14 +13735,6 @@ body.pvfd-lcd-dseg14 .pvfd-side-readout b {
 
 
 
-body.pvfd-lcd-dseg14 .pvfd-eject-headline {
-  font-size: 11px !important;
-  letter-spacing: 1.5px !important;
-}
-body.pvfd-lcd-dseg14 .pvfd-eject-caption {
-  font-size: 8.5px !important;
-  letter-spacing: 1.1px !important;
-}
 /* How much to shrink DSEG14 on each lyric surface, and how much leading to give
    back so a row keeps its height.
 
@@ -16069,10 +15737,7 @@ body.pvfd-logo-style-classic .pvfd-cinema-topstrip-logo::first-letter {
    ============================================================ */
 html.pvfd-tint-bow .pvfd-standby,
 html.pvfd-tint-bow .pvfd-standby::before,
-html.pvfd-tint-bow .pvfd-standby::after,
-html.pvfd-tint-bow .pvfd-eject-headline,
-html.pvfd-tint-bow .pvfd-eject-headline span,
-html.pvfd-tint-bow .pvfd-eject-caption {
+html.pvfd-tint-bow .pvfd-standby::after {
   color: #ffffff !important;
   text-shadow:
     0 0 6px rgba(255,255,255,0.85),
@@ -17028,9 +16693,11 @@ body.pvfd-theme-active .P2li0GokFiBvVrl7kmav {
 .pvfd-stateflash-word.sf-in { animation: pvfd-sf-in 520ms steps(12, end) both; }
 .pvfd-stateflash-word.sf-hold { animation: pvfd-sf-hold 2.2s steps(24) infinite; }
 .pvfd-stateflash-word.sf-out { animation: pvfd-sf-out 360ms steps(9, end) both; }
-/* State-flash fully replaces the vault-boy EJECT easter egg — retire the old
-   "EJECTING / COME BACK SOON" overlay entirely. */
-.pvfd-eject-overlay { display: none !important; }
+/* The extension no longer builds these two (the old EJECT artwork). For a few
+   minutes after an update a client can still run the previous extension with
+   this sheet, and unstyled they would sit on the LCD in plain text: keep the
+   line until the next versioned file name. */
+.pvfd-eject-overlay, .pvfd-eject-tintmask { display: none !important; }
 /* LYRICS lamp — persistent ON cue. The shared hover/.active rule above only
    gives a faint 4px glow (same as hover), so "on" was hard to read. This wins
    (later + same specificity) with a stronger STATIC tint glow — the filter is
