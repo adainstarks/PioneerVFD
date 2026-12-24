@@ -525,10 +525,58 @@
     "control-button-volume",
     "control-button-playback-speed"
   ]);
+  // Text of the LCD title's play toggle. Never seen (the sheet sets it to size 0
+  // and draws the icon itself), kept as the button's plain-text content.
   const PVFD_PLAY_GLYPH = "\u25B6\uFE0E";
-  const PVFD_PAUSE_GLYPH = "\u23F8\uFE0E";
   const PVFD_META_IDLE_GLYPH = "\u2014";
   const PVFD_META_PAUSE_GLYPH = "\u2161";
+  // ----- Icons ------------------------------------------------------------
+  // The theme draws its own control icons. They used to be Unicode symbols,
+  // which leaves the drawing to whichever font the machine has for them. On
+  // most Linux desktops the only one with previous, pause and next is the
+  // colour emoji font, so those keys turned into orange tiles (#56); without
+  // DejaVu Sans nearly every icon becomes an emoji or an empty box. The text
+  // variation selector, font-variant-emoji and a list of symbol fonts were all
+  // in place and cannot help when no installed font has a plain glyph.
+  //
+  // Each icon is one path on a 16 x 16 grid, filled with currentColor and
+  // sized in em, so it takes the colour and font-size of the key it sits in.
+  // Everything it needs is on the element itself: the FACE window is a
+  // separate document without the theme's stylesheet, and for a few minutes
+  // after an update a client can run this file with the previous stylesheet.
+  const PVFD_ICONS = {
+    prev:         "M1.7 2.6h2.05v10.8H1.7zM9 2.15v11.7L3.75 8zM14.3 2.15v11.7L9 8z",
+    next:         "M12.25 2.6h2.05v10.8h-2.05zM7 2.15v11.7L12.25 8zM1.7 2.15v11.7L7 8z",
+    play:         "M2.6 1.5v13L14.2 8z",
+    pause:        "M4.45 2.6H7.4v10.8H4.45zM8.6 2.6h2.95v10.8H8.6z",
+    shuffle:      "M1.7 4.97l2.85-2.85.95.95-1.23 1.23H14.3v1.34H4.27L5.5 6.87l-.95.95zM14.3 11.03l-2.85 2.85-.95-.95 1.23-1.23H1.7v-1.34h10.03L10.5 9.13l.95-.95z",
+    repeat:       "M2.2 2.7h5.3v4.5H6.15V5.02A4 4 0 1 0 10.9 5.3l.95-1.1A5.45 5.45 0 1 1 5.1 4.03H2.2z",
+    heart:        "M8 13C7 10.9 3.6 8.9 3.6 5.9 3.6 4.4 4.7 3.3 6.05 3.3 6.95 3.3 7.65 3.8 8 4.6 8.35 3.8 9.05 3.3 9.95 3.3 11.3 3.3 12.4 4.4 12.4 5.9 12.4 8.9 9 10.9 8 13z",
+    heartOutline: "M8 13C7 10.9 3.6 8.9 3.6 5.9 3.6 4.4 4.7 3.3 6.05 3.3 6.95 3.3 7.65 3.8 8 4.6 8.35 3.8 9.05 3.3 9.95 3.3 11.3 3.3 12.4 4.4 12.4 5.9 12.4 8.9 9 10.9 8 13zM8 10.9C8.9 9.4 11.3 8 11.3 5.95 11.3 5 10.7 4.4 9.95 4.4 9.1 4.4 8.5 5.1 8 6.5 7.5 5.1 6.9 4.4 6.05 4.4 5.3 4.4 4.7 5 4.7 5.95 4.7 8 7.1 9.4 8 10.9z",
+    up:           "M8 2.2l6.2 11.6H1.8z",
+    down:         "M8 13.8L1.8 2.2h12.4z",
+    left:         "M2.2 8l11.6-6.2v12.4z",
+    right:        "M13.8 8L2.2 14.2V1.8z",
+    close:        "M1.9 2.9l1-1L8 7l5.1-5.1 1 1L9 8l5.1 5.1-1 1L8 9l-5.1 5.1-1-1L7 8z",
+    back:         "M2.8 8l3.9-3.9.95.95L5.4 7.3h7.8v1.4H5.4l2.25 2.25-.95.95z",
+    expand:       "M2 2h4.4v1.5H3.5v2.9H2zM9.6 2H14v4.4h-1.5V3.5H9.6zM2 9.6h1.5v2.9h2.9V14H2zM12.5 9.6H14V14H9.6v-1.5h2.9z",
+    shrink:       "M9.2 2H14v4.8h-1.5V4.55L4.55 12.5H6.8V14H2V9.2h1.5v2.25L11.45 3.5H9.2z",
+    mark:         "M5 3.6L12 8l-7 4.4z",
+    lock:         "M4.7 7V5.1a3.3 3.3 0 0 1 6.6 0V7h1.3v7.2H3.4V7zM6.1 7h3.8V5.1a1.9 1.9 0 0 0-3.8 0z",
+  };
+  function pvfdIcon(name) {
+    return `<svg class="pvfd-ico" data-pvfd-ico="${name}" viewBox="0 0 16 16" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false" style="vertical-align:-0.17em;pointer-events:none"><path d="${PVFD_ICONS[name]}"></path></svg>`;
+  }
+  // Redraws the icon a key already has. Attribute writes on the existing node,
+  // never a new one: these run on every state tick, and a child-list change
+  // would wake Spicetify's whole-document walk (see setTextIfChanged). It also
+  // leaves the key's other children alone (the LED strip, the repeat-one 1).
+  function setPvfdIcon(host, name) {
+    const svg = host && host.querySelector("svg.pvfd-ico");
+    if (!svg || svg.getAttribute("data-pvfd-ico") === name) return;
+    svg.setAttribute("data-pvfd-ico", name);
+    svg.firstElementChild.setAttribute("d", PVFD_ICONS[name]);
+  }
   // DSEG14 is a 14-segment face: it carries A-Z / 0-9 and nothing else, so
   // Hangul, Kana, Kanji, Cyrillic etc. fall through to the fallback font
   // per-character and render as broken-looking soup. The cinema path handles
@@ -1035,8 +1083,8 @@
               <div class="pvfd-tint-menu-actions">
                 <span class="pvfd-adaptive-label">ADAPTIVE:</span>
                 <button class="pvfd-tint-swatch pvfd-tint-adaptive" type="button" data-pvfd-menu-action="tintAdaptive" title="Adaptive: tint from the current album art" aria-label="Adaptive tint from album art"><span class="pvfd-tint-swatch-color pvfd-adaptive-swatch"></span></button>
-                <button class="pvfd-menu-back" type="button" data-pvfd-menu-action="tintBack" title="Back to Customize" aria-label="Back to Customize menu">&#x2190;</button>
-                <button class="pvfd-menu-close" type="button" data-pvfd-menu-action="tintClose" title="Close tint menu" aria-label="Close tint menu">&#x2715;</button>
+                <button class="pvfd-menu-back" type="button" data-pvfd-menu-action="tintBack" title="Back to Customize" aria-label="Back to Customize menu">${pvfdIcon("back")}</button>
+                <button class="pvfd-menu-close" type="button" data-pvfd-menu-action="tintClose" title="Close tint menu" aria-label="Close tint menu">${pvfdIcon("close")}</button>
               </div>
             </div>
             <div class="pvfd-tint-menu-grid" data-pvfd="tint-menu-grid"></div>
@@ -1045,7 +1093,7 @@
           <div class="pvfd-menu-panel" data-pvfd="menu-panel" data-view="main" aria-hidden="true">
             <div class="pvfd-menu-header">
               <div class="pvfd-menu-title" data-pvfd="menu-title">PIONEER MENU</div>
-              <button class="pvfd-menu-close" type="button" data-pvfd-menu-action="close" title="Close menu" aria-label="Close menu">&#x2715;</button>
+              <button class="pvfd-menu-close" type="button" data-pvfd-menu-action="close" title="Close menu" aria-label="Close menu">${pvfdIcon("close")}</button>
             </div>
             <div class="pvfd-menu-main" data-pvfd="menu-main" data-pvfd-menu-view="main">
               <div class="pvfd-menu-row-split">
@@ -1088,7 +1136,7 @@
                 <button class="pvfd-menu-row pvfd-menu-right-toggle" type="button" data-pvfd-menu-action="logoStyle" title="Pioneer logo style: MODERN (Neuropol geometric) or CLASSIC (Musieer serif from older Pioneer units)"><b>LOGO</b><span data-pvfd="menu-logo-style">MODERN</span></button>
               </div>
               <div class="pvfd-menu-row-split pvfd-menu-row-split-back">
-                <button class="pvfd-menu-row pvfd-menu-back" type="button" data-pvfd-menu-action="backToMain" title="Back to Pioneer Menu" aria-label="Back to Pioneer Menu"><span>&#x2190;</span></button>
+                <button class="pvfd-menu-row pvfd-menu-back" type="button" data-pvfd-menu-action="backToMain" title="Back to Pioneer Menu" aria-label="Back to Pioneer Menu"><span>${pvfdIcon("back")}</span></button>
                 <button class="pvfd-menu-row pvfd-menu-right-toggle" type="button" data-pvfd-menu-action="customOel" title="Import your own .webm clip for the OEL display (max 25 MB)"><b>OEL</b><span data-pvfd="menu-custom-oel">IMPORT</span></button>
               </div>
             </div>
@@ -1113,10 +1161,10 @@
                  every hover flip page-wide), and ~ only looks forward. Paint
                  and hit order are pinned by z-index in the theme, not by this
                  order. -->
-            <div class="pvfd-nav-arrow up"    data-pvfd="navup"    title="Go to artist">&#9650;</div>
-            <div class="pvfd-nav-arrow down"  data-pvfd="navdn"    title="Track menu">&#9660;</div>
-            <div class="pvfd-nav-arrow left"  data-pvfd="navleft"  title="Seek &#8722;10s">&#9664;</div>
-            <div class="pvfd-nav-arrow right" data-pvfd="navright" title="Seek +10s">&#9654;</div>
+            <div class="pvfd-nav-arrow up"    data-pvfd="navup"    title="Go to artist">${pvfdIcon("up")}</div>
+            <div class="pvfd-nav-arrow down"  data-pvfd="navdn"    title="Track menu">${pvfdIcon("down")}</div>
+            <div class="pvfd-nav-arrow left"  data-pvfd="navleft"  title="Seek &#8722;10s">${pvfdIcon("left")}</div>
+            <div class="pvfd-nav-arrow right" data-pvfd="navright" title="Seek +10s">${pvfdIcon("right")}</div>
             <div class="pvfd-nav-inner-ring"></div>
             <div class="pvfd-nav-button" data-pvfd="navcenter"></div>
           </div>
@@ -1126,12 +1174,12 @@
       <div class="pvfd-transport">
         <div class="pvfd-tab-side" data-pvfd="queue" title="List (queue)">LST<div class="pvfd-led-strip"></div></div>
         <div class="pvfd-preset-row">
-          <div class="pvfd-tab-preset" data-pvfd="shuffle" title="Shuffle">&#8646;<div class="pvfd-led-strip"></div></div>
-          <div class="pvfd-tab-preset" data-pvfd="prev"    title="Previous">&#9198;&#xFE0E;<div class="pvfd-led-strip"></div></div>
-          <div class="pvfd-tab-preset" data-pvfd="play"    title="Play / pause"><span class="pvfd-tab-glyph">&#9654;&#xFE0E;</span><div class="pvfd-led-strip"></div></div>
-          <div class="pvfd-tab-preset" data-pvfd="next"    title="Next">&#9197;&#xFE0E;<div class="pvfd-led-strip"></div></div>
-          <div class="pvfd-tab-preset" data-pvfd="repeat"  title="Repeat"><span class="pvfd-tab-glyph">&#8635;</span><div class="pvfd-led-strip"></div></div>
-          <div class="pvfd-tab-preset" data-pvfd="love"    title="Save to liked">&#9829;<div class="pvfd-led-strip"></div></div>
+          <div class="pvfd-tab-preset" data-pvfd="shuffle" title="Shuffle">${pvfdIcon("shuffle")}<div class="pvfd-led-strip"></div></div>
+          <div class="pvfd-tab-preset" data-pvfd="prev"    title="Previous">${pvfdIcon("prev")}<div class="pvfd-led-strip"></div></div>
+          <div class="pvfd-tab-preset" data-pvfd="play"    title="Play / pause"><span class="pvfd-tab-glyph">${pvfdIcon("play")}</span><div class="pvfd-led-strip"></div></div>
+          <div class="pvfd-tab-preset" data-pvfd="next"    title="Next">${pvfdIcon("next")}<div class="pvfd-led-strip"></div></div>
+          <div class="pvfd-tab-preset" data-pvfd="repeat"  title="Repeat"><span class="pvfd-tab-glyph">${pvfdIcon("repeat")}</span><div class="pvfd-led-strip"></div></div>
+          <div class="pvfd-tab-preset" data-pvfd="love"    title="Save to liked">${pvfdIcon("heart")}<div class="pvfd-led-strip"></div></div>
         </div>
         <div class="pvfd-tab-side" data-pvfd="devices" title="Devices">SRC<div class="pvfd-led-strip"></div></div>
       </div>
@@ -1192,7 +1240,7 @@
       pulseLock = document.createElement("div");
       pulseLock.className = "pvfd-pulse-lock";
       pulseLock.setAttribute("data-pvfd", "pulse-lock");
-      pulseLock.innerHTML = '<span class="pvfd-pulse-lock-badge">\uD83D\uDD12 PULSE</span>';
+      pulseLock.innerHTML = `<span class="pvfd-pulse-lock-badge">${pvfdIcon("lock")} PULSE</span>`;
       lcd.insertBefore(pulseLock, sting.nextSibling);
       domChanged = true;
     }
@@ -4694,14 +4742,14 @@
     el.textContent = txt;
   }
 
-  // The ONLY sanctioned way to swap the transport play key's ▶/⏸ glyph.
-  // Writes into the .pvfd-tab-glyph child span — writing textContent on the
-  // button itself deletes its .pvfd-led-strip child (this bug shipped three
-  // times: updateButtonStates, onTrackChange, onplaypause).
+  // The ONLY sanctioned way to swap the transport play key's play/pause icon.
+  // Redraws the icon in place — writing textContent on the button itself
+  // deletes its .pvfd-led-strip child (this bug shipped three times:
+  // updateButtonStates, onTrackChange, onplaypause).
   function setPlayButtonGlyph(playing) {
     const dom = getPvfdDom();
     const target = dom.playGlyph || (dom.buttons && dom.buttons.play);
-    setTextIfChanged(target, playing ? PVFD_PAUSE_GLYPH : PVFD_PLAY_GLYPH);
+    setPvfdIcon(target, playing ? "pause" : "play");
     // Published so CSS can hold the lyric sweep still while paused. The sweep
     // is a browser-run animation with no JS driving it, so pausing the song
     // would otherwise leave it walking off on its own. Written only when the
@@ -4792,8 +4840,8 @@
   function metaPlaybackGlyph(playing) {
     // Action semantics, matching the transport play key (and this glyph's own
     // Pause/Play tooltip): show the action a press will take. Previously this
-    // was status semantics (▶ while playing), which read as "unsynced" next
-    // to the transport key showing ⏸ at the same moment.
+    // was status semantics (a play sign while playing), which read as "unsynced" next
+    // to the transport key showing pause at the same moment.
     return playing ? PVFD_META_PAUSE_GLYPH : PVFD_PLAY_GLYPH;
   }
 
@@ -5730,11 +5778,11 @@
       </div>
       <div class="pvfd-cinema-corner-controls">
         <button class="pvfd-cinema-close" type="button" data-pvfd-cinema="close" title="Exit display (ESC)" aria-label="Exit display">
-          <span class="pvfd-cinema-close-x">&#x2715;</span>
+          <span class="pvfd-cinema-close-x">${pvfdIcon("close")}</span>
           <span class="pvfd-cinema-close-hint">ESC</span>
         </button>
         <button class="pvfd-cinema-fs" type="button" data-pvfd-cinema="fs" title="Toggle true fullscreen (F)" aria-label="Toggle fullscreen">
-          <span class="pvfd-cinema-fs-icon" data-pvfd-cinema="fs-icon">&#x26F6;</span>
+          <span class="pvfd-cinema-fs-icon" data-pvfd-cinema="fs-icon">${pvfdIcon("expand")}</span>
           <span class="pvfd-cinema-fs-hint" data-pvfd-cinema="fs-hint">FULL</span>
         </button>
       </div>
@@ -5747,7 +5795,7 @@
             <div class="pvfd-cinema-panel" data-pvfd-cinema="panel" aria-hidden="true">
               <div class="pvfd-cinema-panel-head">
                 <span class="pvfd-cinema-panel-title" data-pvfd-cinema="panel-title"></span>
-                <button class="pvfd-cinema-panel-close" type="button" data-pvfd-cinema="panel-close" title="Close" aria-label="Close panel">&#x2715;</button>
+                <button class="pvfd-cinema-panel-close" type="button" data-pvfd-cinema="panel-close" title="Close" aria-label="Close panel">${pvfdIcon("close")}</button>
               </div>
               <div class="pvfd-cinema-panel-body" data-pvfd-cinema="panel-body"></div>
             </div>
@@ -5791,12 +5839,12 @@
               <span data-pvfd-cinema="time-total">0:00</span>
             </div>
             <div class="pvfd-cinema-transport">
-              <button class="pvfd-cinema-btn pvfd-cinema-btn-toggle" type="button" data-pvfd-cinema-ctrl="shuffle" title="Shuffle" aria-label="Shuffle">&#8646;&#xFE0E;</button>
-              <button class="pvfd-cinema-btn" type="button" data-pvfd-cinema-ctrl="prev" title="Previous" aria-label="Previous">&#9198;&#xFE0E;</button>
-              <button class="pvfd-cinema-btn pvfd-cinema-btn-play" type="button" data-pvfd-cinema-ctrl="play" title="Play / pause" aria-label="Play or pause">&#9654;&#xFE0E;</button>
-              <button class="pvfd-cinema-btn" type="button" data-pvfd-cinema-ctrl="next" title="Next" aria-label="Next">&#9197;&#xFE0E;</button>
-              <button class="pvfd-cinema-btn pvfd-cinema-btn-toggle" type="button" data-pvfd-cinema-ctrl="repeat" title="Repeat" aria-label="Repeat">&#8635;&#xFE0E;</button>
-              <button class="pvfd-cinema-btn pvfd-cinema-btn-heart" type="button" data-pvfd-cinema-ctrl="heart" title="Save to liked" aria-label="Save to liked">&#9825;&#xFE0E;</button>
+              <button class="pvfd-cinema-btn pvfd-cinema-btn-toggle" type="button" data-pvfd-cinema-ctrl="shuffle" title="Shuffle" aria-label="Shuffle">${pvfdIcon("shuffle")}</button>
+              <button class="pvfd-cinema-btn" type="button" data-pvfd-cinema-ctrl="prev" title="Previous" aria-label="Previous">${pvfdIcon("prev")}</button>
+              <button class="pvfd-cinema-btn pvfd-cinema-btn-play" type="button" data-pvfd-cinema-ctrl="play" title="Play / pause" aria-label="Play or pause">${pvfdIcon("play")}</button>
+              <button class="pvfd-cinema-btn" type="button" data-pvfd-cinema-ctrl="next" title="Next" aria-label="Next">${pvfdIcon("next")}</button>
+              <button class="pvfd-cinema-btn pvfd-cinema-btn-toggle" type="button" data-pvfd-cinema-ctrl="repeat" title="Repeat" aria-label="Repeat">${pvfdIcon("repeat")}</button>
+              <button class="pvfd-cinema-btn pvfd-cinema-btn-heart" type="button" data-pvfd-cinema-ctrl="heart" title="Save to liked" aria-label="Save to liked">${pvfdIcon("heartOutline")}</button>
             </div>
             <div class="pvfd-cinema-volume">
               <span class="pvfd-cinema-volume-label">VOL</span>
@@ -6043,7 +6091,7 @@
     const cinema = getPvfdCinemaEl();
     const playing = safeReturn(() => Spicetify.Player.isPlaying(), false);
     const playBtn = cinema.querySelector("[data-pvfd-cinema-ctrl='play']");
-    if (playBtn) playBtn.innerHTML = playing ? "&#9208;&#xFE0E;" : "&#9654;&#xFE0E;";
+    setPvfdIcon(playBtn, playing ? "pause" : "play");
 
     // Repeat: 0 = off, 1 = repeat-context (all), 2 = repeat-track (one).
     // Shuffle: boolean. Heart: boolean. Use sync getters when available, fall
@@ -6086,17 +6134,19 @@
     }
     pvfdShuffleWas = !!shuffling;
     if (repeatBtn) {
-      // ↻ for repeat-all, ↻ + ONE label for repeat-track, plain when off.
+      // Lit for repeat-all, lit with a small 1 for repeat-track, plain when off.
       repeatBtn.classList.toggle("active", repeatVal > 0);
       repeatBtn.classList.toggle("repeat-one", repeatVal === 2);
-      const baseIcon = "&#8635;&#xFE0E;";
-      repeatBtn.innerHTML = repeatVal === 2 ? `${baseIcon}<sub class="pvfd-cinema-btn-sub">1</sub>` : baseIcon;
+      if (repeatBtn.dataset.pvfdRepeatMode !== String(repeatVal)) {
+        repeatBtn.dataset.pvfdRepeatMode = String(repeatVal);
+        repeatBtn.innerHTML = pvfdIcon("repeat") + (repeatVal === 2 ? '<sub class="pvfd-cinema-btn-sub">1</sub>' : "");
+      }
       repeatBtn.title = repeatVal === 0 ? "Repeat: off" : repeatVal === 1 ? "Repeat: all" : "Repeat: one";
     }
     if (heartBtn) {
       heartBtn.classList.toggle("active", !!liked);
-      // Filled ♥ when liked, hollow ♡ otherwise.
-      heartBtn.innerHTML = liked ? "&#9829;&#xFE0E;" : "&#9825;&#xFE0E;";
+      // Filled heart when liked, hollow otherwise.
+      setPvfdIcon(heartBtn, liked ? "heart" : "heartOutline");
       heartBtn.title = liked ? "Remove from Liked Songs" : "Save to Liked Songs";
     }
 
@@ -6672,7 +6722,7 @@
       row.className = "pvfd-cinema-queue-row" + (current ? " current" : "");
       const n = document.createElement("span");
       n.className = "pvfd-cinema-queue-idx";
-      n.textContent = current ? "\u25B8" : String(idx).padStart(2, "0");
+      if (current) n.innerHTML = pvfdIcon("mark"); else n.textContent = String(idx).padStart(2, "0");
       const t = document.createElement("span");
       t.className = "pvfd-cinema-queue-text";
       const title = (m && (m.title || m.name)) || "\u2014";
@@ -6686,11 +6736,11 @@
     if (now) list.appendChild(rowFor(now.metadata || { title: now.name }, 0, true));
     if (now && pvfdRepeatOne()) {
       // On loop the only thing coming is this track again. One row says so,
-      // marked with the repeat glyph rather than a position, and the note
+      // marked with the repeat icon rather than a position, and the note
       // names the reason so the empty context list does not read as a bug.
       const again = rowFor(now.metadata || { title: now.name }, 1, false);
       const idx = again.querySelector(".pvfd-cinema-queue-idx");
-      if (idx) idx.textContent = "↻";
+      if (idx) idx.innerHTML = pvfdIcon("repeat");
       list.appendChild(again);
       const note = document.createElement("div");
       note.className = "pvfd-cinema-queue-empty";
@@ -6761,7 +6811,7 @@
     if (o.index != null) row.setAttribute("data-pvfd-index", String(o.index));
     const idx = document.createElement("span");
     idx.className = "pvfd-cinema-lib-idx";
-    idx.textContent = o.mark;
+    if (o.icon) idx.innerHTML = pvfdIcon(o.icon); else idx.textContent = o.mark;
     const text = document.createElement("span");
     text.className = "pvfd-cinema-lib-text";
     text.textContent = o.text;                 // textContent: a playlist name is user data
@@ -6775,7 +6825,7 @@
       key.setAttribute("data-pvfd-uri", o.uri);
       key.title = "Play " + o.text;
       key.setAttribute("aria-label", "Play " + o.text);
-      key.textContent = "\u25B8";
+      key.innerHTML = pvfdIcon("mark");
       row.appendChild(key);
     }
     return row;
@@ -6965,7 +7015,7 @@
     if (pvfdLibView.level === "root") {
       list.appendChild(pvfdLibRow({
         kind: "collection", uri: PVFD_LIKED_URI, name: "LIKED SONGS",
-        mark: "\u2665", text: "LIKED SONGS", playKey: true, cls: "liked",
+        icon: "heart", text: "LIKED SONGS", playKey: true, cls: "liked",
       }));
       const draw = (rows) => {
         if (!rows) return list.appendChild(pvfdLibStatusRow("LIBRARY UNAVAILABLE"));
@@ -7182,7 +7232,7 @@
     const iconEl = pvfdCinemaEl.querySelector("[data-pvfd-cinema='fs-icon']");
     const hintEl = pvfdCinemaEl.querySelector("[data-pvfd-cinema='fs-hint']");
     pvfdCinemaEl.classList.toggle("fs-active", fs);
-    if (iconEl) iconEl.innerHTML = fs ? "&#x2922;" : "&#x26F6;";  // ⤢ vs ⛶
+    setPvfdIcon(iconEl, fs ? "shrink" : "expand");
     if (hintEl) hintEl.textContent = fs ? "EXIT" : "FULL";
   });
 
@@ -10501,8 +10551,7 @@
       const tmText = pvfdFmtTime(t.prog) + " / " + pvfdFmtTime(t.dur);
       if (s.face.tm.textContent !== tmText) s.face.tm.textContent = tmText;
       const playing = safePlayerIsPlaying(false);
-      const glyph = playing ? "\u23F8\uFE0E" : "\u25B6\uFE0E";
-      if (s.face.kPlay.textContent !== glyph) s.face.kPlay.textContent = glyph;
+      setPvfdIcon(s.face.kPlay, playing ? "pause" : "play");
       let shuffling = safeReturn(() => Spicetify.Player.getShuffle(), null);
       if (shuffling === null) {
         shuffling = !!safeReturn(() => Spicetify.Player.data.options.shufflingContext, false);
@@ -10511,8 +10560,7 @@
       let liked = safeReturn(() => Spicetify.Player.getHeart && Spicetify.Player.getHeart(), null);
       if (liked === null) liked = m.has_liked === "true" || m.has_liked === true;
       s.face.kHeart.classList.toggle("on", !!liked);
-      const hGlyph = liked ? "\u2665\uFE0E" : "\u2661\uFE0E";
-      if (s.face.kHeart.textContent !== hGlyph) s.face.kHeart.textContent = hGlyph;
+      setPvfdIcon(s.face.kHeart, liked ? "heart" : "heartOutline");
     }
     drawScopeHelix(s.ctx, dw, dh, dt, ts, pal, s.sprites);
   }
@@ -10574,6 +10622,7 @@
       " font:700 15px 'Segoe UI Symbol','Symbola',monospace;color:#1a2030;",
       " background:linear-gradient(180deg,#b8babb,#5e6064);border:1px solid #2a2c30;",
       " border-radius:3px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.45),0 1px 2px rgba(0,0,0,0.6)}",
+      ".tb svg{display:block;margin:0 auto}",
       ".tb:hover{background:linear-gradient(180deg,#d0d2d3,#6e7074)}",
       ".tb.on{color:#000;background:linear-gradient(180deg,#ffffff,#9aa0a4);",
       " box-shadow:inset 0 1px 0 rgba(255,255,255,0.7),0 0 10px rgba(255,255,255,0.45)}",
@@ -10608,9 +10657,9 @@
     meta.appendChild(mt); meta.appendChild(ma);
     const tm = doc.createElement("div"); tm.className = "tm";
     deck.appendChild(meta); deck.appendChild(tm);
-    const key = (glyph, title, fn) => {
+    const key = (icon, title, fn) => {
       const b = doc.createElement("button");
-      b.className = "tb"; b.textContent = glyph; b.title = title;
+      b.className = "tb"; b.innerHTML = pvfdIcon(icon); b.title = title;
       b.addEventListener("click", (e) => {
         e.stopPropagation();
         safe(fn);
@@ -10625,16 +10674,16 @@
       deck.appendChild(b);
       return b;
     };
-    const kShuffle = key("\u21C6\uFE0E", "Shuffle", () => Spicetify.Player.toggleShuffle());
-    key("\u23EE\uFE0E", "Previous", () => Spicetify.Player.back());
-    const kPlay = key("\u25B6\uFE0E", "Play / pause", () => Spicetify.Player.togglePlay());
-    key("\u23ED\uFE0E", "Next", () => Spicetify.Player.next());
-    const kHeart = key("\u2661\uFE0E", "Save to liked", () => Spicetify.Player.toggleHeart());
+    const kShuffle = key("shuffle", "Shuffle", () => Spicetify.Player.toggleShuffle());
+    key("prev", "Previous", () => Spicetify.Player.back());
+    const kPlay = key("play", "Play / pause", () => Spicetify.Player.togglePlay());
+    key("next", "Next", () => Spicetify.Player.next());
+    const kHeart = key("heartOutline", "Save to liked", () => Spicetify.Player.toggleHeart());
     s.face = { mt, ma, tm, kPlay, kShuffle, kHeart };
     mk("drag");
     const closeBtn = doc.createElement("button");
     closeBtn.className = "x";
-    closeBtn.textContent = "✕";
+    closeBtn.innerHTML = pvfdIcon("close");
     closeBtn.title = "Close SCOPE (Esc)";
     doc.body.appendChild(closeBtn);
     closeBtn.addEventListener("click", () => safe(() => win.close()));
@@ -11662,14 +11711,12 @@
       repeatBtn.classList.toggle("repeat-one", rpt === "ONE");
       setDataIfChanged(repeatBtn, "label", rpt);
       setAttrIfChanged(repeatBtn, "title", rpt === "ONE" ? "Repeat: current song" : (rpt === "ALL" ? "Repeat: playlist/album" : "Repeat: off"));
-      // Cinema-mode parity: ↻ for off/all, ↻ with a superscript 1 for
-      // repeat-one. Written into the glyph span (never the button — LED strip
-      // child) and guarded by dataset so innerHTML isn't rebuilt every tick.
+      // Cinema-mode parity: the repeat icon for off/all, with a superscript 1
+      // for repeat-one. Written into the glyph span (never the button — LED
+      // strip child) and guarded by dataset so innerHTML isn't rebuilt every tick.
       if (dom.repeatGlyph && dom.repeatGlyph.dataset.pvfdRepeatMode !== rpt) {
         dom.repeatGlyph.dataset.pvfdRepeatMode = rpt;
-        dom.repeatGlyph.innerHTML = rpt === "ONE"
-          ? "&#8635;<sub class=\"pvfd-tab-glyph-sub\">1</sub>"
-          : "&#8635;";
+        dom.repeatGlyph.innerHTML = pvfdIcon("repeat") + (rpt === "ONE" ? '<sub class="pvfd-tab-glyph-sub">1</sub>' : "");
       }
     }
     // LOVE lamp: light the heart when the current track is already in Liked
